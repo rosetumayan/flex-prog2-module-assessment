@@ -1,0 +1,402 @@
+<!DOCTYPE html>
+<html lang="en" class="scroll-smooth">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Midterm Assessment/Project: Point-of-Sale Transaction & Receipt Logger</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Fira+Code:wght@400;500&display=swap" rel="stylesheet">
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Inter', 'sans-serif'],
+                        mono: ['Fira Code', 'monospace'],
+                    },
+                    colors: {
+                        brand: {
+                            50: '#f0f9ff',
+                            100: '#e0f2fe',
+                            500: '#0ea5e9',
+                            600: '#0284c7',
+                            900: '#0c4a6e',
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        /* Custom scrollbar for a polished look */
+        ::-webkit-scrollbar {
+            width: 8px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #f1f5f9;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #cbd5e1;
+            border-radius: 4px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: #94a3b8;
+        }
+        .glass-card {
+            background: rgba(255, 255, 255, 0.95);
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(226, 232, 240, 0.8);
+        }
+        .text-gradient {
+            background: linear-gradient(135deg, #0ea5e9, #3b82f6);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+    </style>
+</head>
+<body class="bg-slate-50 text-slate-800 font-sans antialiased selection:bg-brand-100 selection:text-brand-900 relative">
+
+    <!-- Decorative Background Elements -->
+    <div class="fixed top-0 left-0 w-full h-96 bg-gradient-to-b from-brand-50 to-transparent -z-10"></div>
+    <div class="fixed top-20 left-10 w-72 h-72 bg-blue-400 rounded-full mix-blend-multiply filter blur-3xl opacity-10 animate-blob -z-10"></div>
+    <div class="fixed top-20 right-10 w-72 h-72 bg-sky-300 rounded-full mix-blend-multiply filter blur-3xl opacity-10 animate-blob animation-delay-2000 -z-10"></div>
+
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12 flex flex-col lg:flex-row gap-10 relative z-0">
+        
+        <!-- Sidebar Navigation -->
+        <aside class="w-full lg:w-1/4 flex-shrink-0">
+            <div class="sticky top-8 space-y-8">
+                <!-- Course Info Badge -->
+                <div class="bg-white rounded-2xl p-6 shadow-sm border border-slate-200">
+                    <div class="flex items-center gap-3 mb-4 text-brand-600">
+                        <i data-lucide="book-open" class="w-6 h-6"></i>
+                        <span class="font-semibold uppercase tracking-wider text-sm">Course Details</span>
+                    </div>
+                    <div class="space-y-4">
+                        <div>
+                            <p class="text-xs text-slate-500 uppercase font-semibold mb-1">Course</p>
+                            <p class="text-slate-800 font-medium">Programming 2</p>
+                        </div>
+                        <div>
+                            <p class="text-xs text-slate-500 uppercase font-semibold mb-1">Topic</p>
+                            <p class="text-slate-800 font-medium leading-snug">C# File Output, Stream Manipulation & Transactional Persistence</p>
+                        </div>
+                        <div class="pt-4 border-t border-slate-100">
+                            <p class="text-xs text-slate-500 uppercase font-semibold mb-1">Submission Format</p>
+                            <div class="flex items-center gap-2 mt-2 bg-slate-100 p-2 rounded-lg border border-slate-200">
+                                <i data-lucide="file-code" class="w-4 h-4 text-slate-500"></i>
+                                <code class="text-sm font-mono text-brand-600 font-semibold">LastName_MP2.cs</code>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Table of Contents -->
+                <nav class="hidden lg:block bg-white rounded-2xl p-6 shadow-sm border border-slate-200">
+                    <h3 class="font-semibold text-slate-800 mb-4 flex items-center gap-2">
+                        <i data-lucide="list" class="w-5 h-5 text-slate-400"></i>
+                        Quick Navigation
+                    </h3>
+                    <ul class="space-y-3 text-sm font-medium text-slate-600">
+                        <li><a href="#overview" class="hover:text-brand-600 transition-colors flex items-center gap-2"><div class="w-1.5 h-1.5 rounded-full bg-slate-300"></div> Project Overview</a></li>
+                        <li><a href="#constraints" class="hover:text-brand-600 transition-colors flex items-center gap-2"><div class="w-1.5 h-1.5 rounded-full bg-slate-300"></div> Architectural Constraints</a></li>
+                        <li><a href="#specifications" class="hover:text-brand-600 transition-colors flex items-center gap-2"><div class="w-1.5 h-1.5 rounded-full bg-slate-300"></div> Functional Specifications</a></li>
+                        <li><a href="#warnings" class="hover:text-brand-600 transition-colors flex items-center gap-2"><div class="w-1.5 h-1.5 rounded-full bg-amber-400"></div> Technical Warnings</a></li>
+                        <li><a href="#grading" class="hover:text-brand-600 transition-colors flex items-center gap-2"><div class="w-1.5 h-1.5 rounded-full bg-violet-400"></div> Grading Criteria</a></li>
+                        <li><a href="#checklist" class="hover:text-brand-600 transition-colors flex items-center gap-2"><div class="w-1.5 h-1.5 rounded-full bg-emerald-400"></div> Submission Checklist</a></li>
+                    </ul>
+                </nav>
+            </div>
+        </aside>
+
+        <!-- Main Content Area -->
+        <main class="w-full lg:w-3/4 space-y-8">
+            
+            <!-- Header -->
+            <header class="mb-12">
+                <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-brand-50 border border-brand-200 text-brand-600 text-sm font-semibold mb-6 shadow-sm">
+                    <i data-lucide="terminal" class="w-4 h-4"></i>
+                    Midterm Assessment/Project
+                </div>
+                <h1 class="text-4xl md:text-5xl font-bold text-slate-900 leading-tight mb-4 tracking-tight">
+                    Point-of-Sale Transaction <br/><span class="text-gradient">& Receipt Logger</span>
+                </h1>
+            </header>
+
+            <!-- Project Overview -->
+            <section id="overview" class="glass-card rounded-2xl p-8 shadow-sm">
+                <div class="flex items-center gap-3 mb-6">
+                    <div class="p-2 bg-blue-100 rounded-lg text-blue-600">
+                        <i data-lucide="target" class="w-6 h-6"></i>
+                    </div>
+                    <h2 class="text-2xl font-bold text-slate-800">Project Overview</h2>
+                </div>
+                <p class="text-slate-600 leading-relaxed text-lg">
+                    Standard terminal output is volatile; data displayed on the screen is lost the moment the program terminates. In this project, you will implement a modular, terminal-based Point-of-Sale (POS) application for a café that ensures all completed transactions are permanently written to local disk storage.
+                </p>
+            </section>
+
+            <!-- Architectural Constraints -->
+            <section id="constraints" class="glass-card rounded-2xl p-8 shadow-sm border-l-4 border-l-brand-500">
+                <div class="flex items-center gap-3 mb-6">
+                    <div class="p-2 bg-indigo-100 rounded-lg text-indigo-600">
+                        <i data-lucide="layers" class="w-6 h-6"></i>
+                    </div>
+                    <h2 class="text-2xl font-bold text-slate-800">Architectural Constraints</h2>
+                </div>
+                
+                <div class="space-y-6">
+                    <div class="flex gap-4">
+                        <div class="mt-1 flex-shrink-0 text-slate-400"><i data-lucide="ban" class="w-5 h-5 text-rose-500"></i></div>
+                        <div>
+                            <h4 class="font-bold text-slate-800">No Global Variables:</h4>
+                            <p class="text-slate-600 mt-1">All data passing must occur strictly via method parameters and return types.</p>
+                        </div>
+                    </div>
+                    
+                    <div class="flex gap-4">
+                        <div class="mt-1 flex-shrink-0 text-slate-400"><i data-lucide="blocks" class="w-5 h-5 text-brand-500"></i></div>
+                        <div>
+                            <h4 class="font-bold text-slate-800">Modular Responsibility:</h4>
+                            <p class="text-slate-600 mt-1">The <code class="bg-slate-100 text-slate-800 px-1.5 py-0.5 rounded font-mono text-sm">Main</code> method must act exclusively as an execution loop and transaction driver. It must delegate menu rendering, calculation logic, and file stream handling to dedicated static helper methods.</p>
+                        </div>
+                    </div>
+
+                    <div class="flex gap-4">
+                        <div class="mt-1 flex-shrink-0 text-slate-400"><i data-lucide="split" class="w-5 h-5 text-emerald-500"></i></div>
+                        <div>
+                            <h4 class="font-bold text-slate-800">Dual-Stream Requirement:</h4>
+                            <p class="text-slate-600 mt-1">Each successful financial transaction must interact with two distinct output streams:</p>
+                            <ul class="mt-3 space-y-2 list-disc list-inside text-slate-600 ml-2">
+                                <li>A uniquely named text file representing the individual customer's physical receipt.</li>
+                                <li>A single, centralized master log (<code class="bg-slate-100 px-1.5 py-0.5 rounded font-mono text-sm text-slate-800 border border-slate-200">DailySales.txt</code>) tracking historical sales data across multiple program runs.</li>
+                            </ul>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Functional Specifications -->
+            <section id="specifications" class="glass-card rounded-2xl p-8 shadow-sm">
+                <div class="flex items-center gap-3 mb-8">
+                    <div class="p-2 bg-emerald-100 rounded-lg text-emerald-600">
+                        <i data-lucide="clipboard-list" class="w-6 h-6"></i>
+                    </div>
+                    <h2 class="text-2xl font-bold text-slate-800">Functional Specifications</h2>
+                </div>
+
+                <div class="space-y-8">
+                    <!-- Spec 1 -->
+                    <div class="bg-white border border-slate-200 rounded-xl p-6 relative overflow-hidden group">
+                        <div class="absolute top-0 left-0 w-1.5 h-full bg-slate-300 group-hover:bg-brand-400 transition-colors"></div>
+                        <h3 class="text-xl font-bold text-slate-800 mb-4 flex items-center gap-2">
+                            <span class="bg-slate-100 text-slate-500 w-8 h-8 rounded-full flex items-center justify-center text-sm">1</span>
+                            Order Processing & Validation
+                        </h3>
+                        <ul class="space-y-3 text-slate-600 ml-10 list-disc marker:text-slate-300">
+                            <li>The console must display a fixed menu of at least four items with predetermined prices.</li>
+                            <li>The system must prompt the user to input their single item selection (e.g., via numeric choices 1-4), the desired quantity, and their cash payment.<br/><span class="text-sm italic text-slate-500 mt-1 inline-block">(Note: A single transaction consists of selecting one item type and its quantity. A multi-item "shopping cart" is not required.)</span></li>
+                            <li><strong>Validation:</strong> The application must evaluate whether the cash tendered meets or exceeds the total amount due. If the amount is insufficient, the system must abort the file-writing process, notify the user, and prompt for re-entry of the payment amount.</li>
+                        </ul>
+                    </div>
+
+                    <!-- Spec 2 -->
+                    <div class="bg-white border border-slate-200 rounded-xl p-6 relative overflow-hidden group">
+                        <div class="absolute top-0 left-0 w-1.5 h-full bg-slate-300 group-hover:bg-brand-400 transition-colors"></div>
+                        <h3 class="text-xl font-bold text-slate-800 mb-4 flex items-center gap-2">
+                            <span class="bg-slate-100 text-slate-500 w-8 h-8 rounded-full flex items-center justify-center text-sm">2</span>
+                            Individual Receipt Output (StreamWriter)
+                        </h3>
+                        <p class="text-slate-600 ml-10 mb-4">Upon successful payment validation, the application must generate a dedicated text file for the customer.</p>
+                        
+                        <div class="ml-10 space-y-4">
+                            <div class="bg-slate-50 p-4 rounded-lg border border-slate-100">
+                                <h4 class="font-semibold text-slate-800 mb-1">Dynamic File Naming:</h4>
+                                <p class="text-slate-600 text-sm">To prevent file collision and overwriting, the output filename must dynamically append the current system timestamp down to the second.</p>
+                                <div class="mt-3 flex items-center gap-2 text-sm text-slate-700 bg-white p-2 rounded border border-slate-200 inline-block shadow-sm">
+                                    <strong>Required Format:</strong> <code class="font-mono text-brand-600 font-semibold">Receipt_YYYYMMDD_HHMMSS.txt</code><br>
+                                    <span class="text-slate-500 italic mt-1 inline-block">(Example: Receipt_20260628_142510.txt)</span>
+                                </div>
+                            </div>
+                            
+                            <div>
+                                <h4 class="font-semibold text-slate-800 mb-2">File Content Structure:</h4>
+                                <p class="text-slate-600 text-sm mb-2">The generated document must be cleanly formatted and contain:</p>
+                                <ul class="list-disc list-inside text-sm text-slate-600 space-y-1 bg-slate-50 p-4 rounded-lg border border-slate-100 font-mono">
+                                    <li>Store Header / Name</li>
+                                    <li>Exact system date and time of the transaction</li>
+                                    <li>Itemized order breakdown (Item Name, Unit Price, Quantity, Subtotal)</li>
+                                    <li>Computed Grand Total</li>
+                                    <li>Cash Tendered and Change Returned</li>
+                                </ul>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Spec 3 -->
+                    <div class="bg-white border border-slate-200 rounded-xl p-6 relative overflow-hidden group">
+                        <div class="absolute top-0 left-0 w-1.5 h-full bg-slate-300 group-hover:bg-brand-400 transition-colors"></div>
+                        <h3 class="text-xl font-bold text-slate-800 mb-4 flex items-center gap-2">
+                            <span class="bg-slate-100 text-slate-500 w-8 h-8 rounded-full flex items-center justify-center text-sm">3</span>
+                            Cumulative Sales Log (File.AppendAllText)
+                        </h3>
+                        <p class="text-slate-600 ml-10 mb-4">Simultaneously, the program must record the final dollar amount of the completed sale into a centralized text file named <code class="bg-slate-100 px-1 py-0.5 rounded border text-slate-800 font-mono">DailySales.txt</code>.</p>
+                        
+                        <ul class="space-y-3 text-slate-600 ml-10 list-disc marker:text-slate-300">
+                            <li>If <code class="font-mono text-slate-700">DailySales.txt</code> does not exist during the initial run, the application must instantiate it automatically.</li>
+                            <li>Every subsequent transaction must append only the final numeric total onto a new line within this file <br><span class="text-sm italic text-slate-500 mt-1 inline-block">(e.g., just the raw numbers: 4.50, 12.00, 3.00 on separate lines)</span>.</li>
+                        </ul>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Technical Considerations & Warnings -->
+            <section id="warnings" class="bg-amber-50 border border-amber-200 rounded-2xl p-8 shadow-sm relative overflow-hidden">
+                <!-- Decorative background icon -->
+                <i data-lucide="alert-triangle" class="absolute -right-6 -top-6 w-40 h-40 text-amber-500 opacity-5"></i>
+                
+                <div class="flex items-center gap-3 mb-6 relative z-10">
+                    <div class="p-2 bg-amber-100 rounded-lg text-amber-600">
+                        <i data-lucide="triangle-alert" class="w-6 h-6"></i>
+                    </div>
+                    <h2 class="text-2xl font-bold text-amber-900">Technical Considerations & Warnings</h2>
+                </div>
+
+                <div class="space-y-5 relative z-10">
+                    <div class="bg-white/80 p-5 rounded-xl border border-amber-100 shadow-sm">
+                        <h4 class="font-bold text-amber-900 flex items-center gap-2 mb-2">
+                            <i data-lucide="database" class="w-4 h-4"></i> Buffer Management:
+                        </h4>
+                        <p class="text-amber-800 leading-relaxed">
+                            If utilizing <code class="font-mono bg-amber-100 px-1 rounded text-amber-900">StreamWriter</code>, you must explicitly release the file lock by wrapping your stream logic within a <code class="font-mono bg-amber-100 px-1 rounded text-amber-900">using</code> statement or calling the <code class="font-mono bg-amber-100 px-1 rounded text-amber-900">.Close()</code> method. <strong>Failure to do so will result in generated text files that appear completely blank upon inspection.</strong>
+                        </p>
+                    </div>
+
+                    <div class="bg-white/80 p-5 rounded-xl border border-amber-100 shadow-sm">
+                        <h4 class="font-bold text-amber-900 flex items-center gap-2 mb-2">
+                            <i data-lucide="folder-tree" class="w-4 h-4"></i> Path Resolution:
+                        </h4>
+                        <p class="text-amber-800 leading-relaxed">
+                            Do not hardcode absolute disk paths (e.g., <code class="font-mono text-sm">C:\Users\...</code>). All file operations must target the application's local execution directory. <strong>Simply use the raw filename (e.g., <code class="font-mono bg-amber-100 px-1 rounded text-amber-900">"DailySales.txt"</code>) in your stream declarations</strong>, which will automatically default to the <code class="font-mono text-sm">bin/Debug/...</code> output folder.
+                        </p>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Grading Criteria -->
+            <section id="grading" class="glass-card border-t-4 border-t-violet-500 rounded-2xl p-8 shadow-sm">
+                <div class="flex items-center gap-3 mb-6">
+                    <div class="p-2 bg-violet-100 rounded-lg text-violet-600">
+                        <i data-lucide="award" class="w-6 h-6"></i>
+                    </div>
+                    <h2 class="text-2xl font-bold text-slate-800">Grading Criteria (30 Points)</h2>
+                </div>
+                <div class="space-y-4">
+                    <div class="flex flex-col sm:flex-row justify-between sm:items-center gap-4 p-4 bg-white rounded-xl border border-slate-200 hover:border-violet-300 transition-colors">
+                        <div>
+                            <h4 class="font-bold text-slate-800">Functionality & Validation</h4>
+                            <p class="text-sm text-slate-500 mt-1">Accurate calculations, proper menu display, and robust cash validation handling.</p>
+                        </div>
+                        <div class="font-bold text-violet-600 text-xl whitespace-nowrap">10 <span class="text-sm text-violet-400 font-medium">pts</span></div>
+                    </div>
+                    <div class="flex flex-col sm:flex-row justify-between sm:items-center gap-4 p-4 bg-white rounded-xl border border-slate-200 hover:border-violet-300 transition-colors">
+                        <div>
+                            <h4 class="font-bold text-slate-800">Individual Receipt Output</h4>
+                            <p class="text-sm text-slate-500 mt-1">Correct file formatting, accurate dynamic timestamp naming, and complete content rendering.</p>
+                        </div>
+                        <div class="font-bold text-violet-600 text-xl whitespace-nowrap">10 <span class="text-sm text-violet-400 font-medium">pts</span></div>
+                    </div>
+                    <div class="flex flex-col sm:flex-row justify-between sm:items-center gap-4 p-4 bg-white rounded-xl border border-slate-200 hover:border-violet-300 transition-colors">
+                        <div>
+                            <h4 class="font-bold text-slate-800">Cumulative Sales Log</h4>
+                            <p class="text-sm text-slate-500 mt-1">Proper instantiation and appending of completed transactions to <code class="font-mono text-xs bg-slate-100 px-1 rounded">DailySales.txt</code>.</p>
+                        </div>
+                        <div class="font-bold text-violet-600 text-xl whitespace-nowrap">5 <span class="text-sm text-violet-400 font-medium">pts</span></div>
+                    </div>
+                    <div class="flex flex-col sm:flex-row justify-between sm:items-center gap-4 p-4 bg-white rounded-xl border border-slate-200 hover:border-violet-300 transition-colors">
+                        <div>
+                            <h4 class="font-bold text-slate-800">Modularity & Constraints</h4>
+                            <p class="text-sm text-slate-500 mt-1">Strict adherence to the "No Global Variables" rule and proper utilization of dedicated helper methods.</p>
+                        </div>
+                        <div class="font-bold text-violet-600 text-xl whitespace-nowrap">5 <span class="text-sm text-violet-400 font-medium">pts</span></div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Submission Checklist -->
+            <section id="checklist" class="glass-card border-t-4 border-t-emerald-500 rounded-2xl p-8 shadow-sm">
+                <div class="flex items-center gap-3 mb-6">
+                    <div class="p-2 bg-emerald-100 rounded-lg text-emerald-600">
+                        <i data-lucide="list-checks" class="w-6 h-6"></i>
+                    </div>
+                    <h2 class="text-2xl font-bold text-slate-800">Submission Checklist</h2>
+                </div>
+                <p class="text-slate-600 mb-6 font-medium">Before uploading your source code to Moodle, verify the following:</p>
+
+                <div class="space-y-4 font-medium text-slate-700" id="interactive-checklist">
+                    
+                    <label class="flex items-start gap-4 p-4 rounded-xl border border-slate-200 bg-white hover:bg-slate-50 cursor-pointer transition-colors group">
+                        <div class="mt-1 relative flex items-center justify-center">
+                            <input type="checkbox" class="peer appearance-none w-6 h-6 border-2 border-slate-300 rounded cursor-pointer checked:bg-emerald-500 checked:border-emerald-500 transition-all">
+                            <i data-lucide="check" class="absolute w-4 h-4 text-white opacity-0 peer-checked:opacity-100 pointer-events-none transition-opacity"></i>
+                        </div>
+                        <div class="flex-1">
+                            <strong class="text-slate-900 block mb-1">File Submission:</strong> 
+                            <span class="text-slate-600 font-normal">You are uploading a single <code class="font-mono text-sm bg-slate-100 px-1 rounded text-brand-600">LastName_MP2.cs</code> file. Solution files (.sln), project files (.csproj), or raw text files (.txt) will not be graded.</span>
+                        </div>
+                    </label>
+
+                    <label class="flex items-start gap-4 p-4 rounded-xl border border-slate-200 bg-white hover:bg-slate-50 cursor-pointer transition-colors group">
+                        <div class="mt-1 relative flex items-center justify-center">
+                            <input type="checkbox" class="peer appearance-none w-6 h-6 border-2 border-slate-300 rounded cursor-pointer checked:bg-emerald-500 checked:border-emerald-500 transition-all">
+                            <i data-lucide="check" class="absolute w-4 h-4 text-white opacity-0 peer-checked:opacity-100 pointer-events-none transition-opacity"></i>
+                        </div>
+                        <div class="flex-1">
+                            <strong class="text-slate-900 block mb-1">Compilation:</strong> 
+                            <span class="text-slate-600 font-normal">The program compiles with zero warnings and handles invalid user input without throwing runtime exceptions.</span>
+                        </div>
+                    </label>
+
+                    <label class="flex items-start gap-4 p-4 rounded-xl border border-slate-200 bg-white hover:bg-slate-50 cursor-pointer transition-colors group">
+                        <div class="mt-1 relative flex items-center justify-center">
+                            <input type="checkbox" class="peer appearance-none w-6 h-6 border-2 border-slate-300 rounded cursor-pointer checked:bg-emerald-500 checked:border-emerald-500 transition-all">
+                            <i data-lucide="check" class="absolute w-4 h-4 text-white opacity-0 peer-checked:opacity-100 pointer-events-none transition-opacity"></i>
+                        </div>
+                        <div class="flex-1">
+                            <strong class="text-slate-900 block mb-1">Verification of Persistence:</strong> 
+                            <span class="text-slate-600 font-normal">You have executed at least two consecutive transactions in a single session and manually verified in your File Explorer that two distinct <code class="font-mono text-sm bg-slate-100 px-1 rounded">Receipt_*.txt</code> files and one multi-line <code class="font-mono text-sm bg-slate-100 px-1 rounded">DailySales.txt</code> file were generated.</span>
+                        </div>
+                    </label>
+
+                </div>
+            </section>
+            
+            <footer class="text-center py-8 text-slate-500 text-sm">
+                <p>Ensure all requirements are met before submission. Good luck!</p>
+            </footer>
+
+        </main>
+    </div>
+
+    <script>
+        // Initialize Lucide Icons
+        lucide.createIcons();
+
+        // Optional logic to add visual feedback when all checkboxes are checked
+        const checkboxes = document.querySelectorAll('#interactive-checklist input[type="checkbox"]');
+        checkboxes.forEach(box => {
+            box.addEventListener('change', () => {
+                const allChecked = Array.from(checkboxes).every(b => b.checked);
+                if (allChecked) {
+                    const checklistSection = document.getElementById('checklist');
+                    checklistSection.classList.add('bg-emerald-50/50');
+                    checklistSection.style.transition = "background-color 0.5s ease";
+                } else {
+                    document.getElementById('checklist').classList.remove('bg-emerald-50/50');
+                }
+            });
+        });
+    </script>
+</body>
+</html>
